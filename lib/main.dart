@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_audio_games/flutter_audio_games.dart';
-import 'package:receptionaist/widgets/load_instructions.dart';
+import 'package:receptionaist/widgets/main_screen.dart';
 
 Future<void> main() async {
   runApp(const MyApp());
@@ -17,7 +17,7 @@ class MyApp extends StatelessWidget {
     child: MaterialApp(
       title: 'Receptionaist',
       theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),
-      home: const LoadInstructions(),
+      home: const MainScreen(),
     ),
   );
 }

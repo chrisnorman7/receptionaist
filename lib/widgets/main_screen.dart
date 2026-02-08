@@ -19,21 +19,22 @@ enum _State { idle, recording, generating }
 class MainScreen extends StatefulWidget {
   /// Create an instance.
   const MainScreen({
-    required this.modelName,
-    required this.modelInstructions,
     this.conversationResetTime = const Duration(minutes: 5),
     this.recognitionOptions = const SttRecognitionOptions(
       offline: false,
-      punctuation: true,
+      contextualStrings: [
+        "what's the time",
+        "what's the time please",
+        'what is the current time',
+        "what's the date",
+        "what's the date please",
+        "what's the current date",
+        'what are the opening hours',
+        'who are you',
+      ],
     ),
     super.key,
   });
-
-  /// The name of the model to use.
-  final String modelName;
-
-  /// The system instructions for the model.
-  final String modelInstructions;
 
   /// How long must elapse between messages before the conversation is reset.
   final Duration conversationResetTime;
@@ -80,11 +81,7 @@ class MainScreenState extends State<MainScreen> {
 
   /// Initialise the messages list.
   void _resetConversation() {
-    _messages
-      ..clear()
-      ..add(
-        Message(role: MessageRole.system, content: widget.modelInstructions),
-      );
+    _messages.clear();
   }
 
   /// Initialise state.
@@ -150,7 +147,7 @@ class MainScreenState extends State<MainScreen> {
       );
     }
     return SimpleScaffold(
-      title: 'Receptionaist (${widget.modelName})',
+      title: 'Receptionaist',
       body: GameShortcuts(
         shortcuts: [
           GameShortcut(
@@ -213,14 +210,26 @@ class MainScreenState extends State<MainScreen> {
     } else {
       return;
     }
-    _messages.add(
-      Message(role: MessageRole.user, content: _speechBuffer.toString()),
-    );
-    print('Message: ${_messages.last.content}');
     try {
+      final bundle = DefaultAssetBundle.of(context);
+      final modelName = (await bundle.loadString(Assets.model)).trim();
+      if (_messages.isEmpty) {
+        final instructions = await bundle.loadString(Assets.instructions);
+        final company = await bundle.loadString(Assets.company);
+        _messages.add(
+          Message(
+            role: MessageRole.system,
+            content: '$instructions\n\n$company',
+          ),
+        );
+      }
+      _messages.add(
+        Message(role: MessageRole.user, content: _speechBuffer.toString()),
+      );
+      print('Message: ${_messages.last.content}');
       var response = await _client.generateChatCompletion(
         request: GenerateChatCompletionRequest(
-          model: widget.modelName,
+          model: modelName,
           messages: _messages,
           keepAlive: 1,
           tools: [dateTool, timeTool],
@@ -249,7 +258,7 @@ class MainScreenState extends State<MainScreen> {
       if (calls > 0) {
         response = await _client.generateChatCompletion(
           request: GenerateChatCompletionRequest(
-            model: widget.modelName,
+            model: modelName,
             messages: _messages,
           ),
         );
