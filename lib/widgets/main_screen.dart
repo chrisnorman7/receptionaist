@@ -202,7 +202,7 @@ class MainScreenState extends State<MainScreen> {
       _resetConversation();
     }
     final handle = await context.playSound(
-      Assets.loading.asSound(destroy: false),
+      Assets.loading.asSound(destroy: false, looping: true),
     );
     if (mounted) {
       unawaited(_loadingSoundHandle?.stop());
